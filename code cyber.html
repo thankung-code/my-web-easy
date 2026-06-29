@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberSec Quiz & Password Audit (Live Edition)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #0b0f17;
+            --card-bg: #121824;
+            --primary: #00f0ff;
+            --success: #00ff66;
+            --warning: #ffb700;
+            --danger: #ff0055;
+            --text-main: #e2e8f0;
+            --text-muted: #64748b;
+            --border: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Chakra Petch', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* NAVIGATION INTERACTIVE SPA */
+        header {
+            background-color: rgba(18, 24, 36, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 2rem;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo i {
+            color: var(--primary);
+            filter: drop-shadow(0 0 8px var(--primary));
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 0.5rem;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--primary);
+            background-color: rgba(0, 240, 255, 0.08);
+        }
+
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 20%;
+            width: 60%;
+            height: 3px;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+            border-radius: 10px;
+        }
+
+        /* MAIN SPA LAYOUT EFFECT */
+        main {
+            max-width: 1200px;
+            margin: 2.5rem auto;
+            padding: 0 2rem;
+            flex: 1;
+            width: 100%;
+        }
+
+        .page {
+            display: none;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .page.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        h2 {
+            color: #fff;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        p {
+            color: #94a3b8;
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+
+        /* BUTTON ANIMATIONS (HOVER & RIPPLE) */
+        .btn {
+            background-color: var(--border);
+            color: #fff;
+            border: none;
+            padding: 0.8rem 1.8rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-primary { background-color: var(--primary); color: #000; }
+        .btn-primary:hover { background-color: #00d8e6; box-shadow: 0 0 20px rgba(0, 240, 255, 0.4); }
+
+        .btn-success { background-color: var(--success); color: #000; }
+        .btn-success:hover { background-color: #00e65c; box-shadow: 0 0 20px rgba(0, 255, 102, 0.4); }
+
+        .btn-warning { background-color: var(--warning); color: #000; }
+
+        .ripple-effect {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: scale(0);
+            animation: ripple-animation 0.55s linear;
+            pointer-events: none;
+        }
+        @keyframes ripple-animation {
+            to { transform: scale(4); opacity: 0; }
+        }
+
+        /* FORM INPUTS & TOGGLE EYE BUTTON */
+        .form-group { margin-bottom: 1.5rem; }
+        label { display: block; margin-bottom: 0.6rem; color: #fff; font-weight: 500; }
+        
+        .input-container { position: relative; width: 100%; }
+        input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%; padding: 0.85rem 1rem; background-color: var(--bg-color);
+            border: 2px solid var(--border); border-radius: 8px; color: #fff; font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        input:focus { outline: none; border-color: var(--primary); }
+
+        .eye-toggle {
+            position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.1rem;
+        }
+        .eye-toggle:hover { color: var(--primary); }
+
+        /* QUIZ */
+        .quiz-option {
+            background-color: var(--bg-color); border: 2px solid var(--border);
+            padding: 1.2rem; margin-bottom: 0.9rem; border-radius: 10px;
+            cursor: pointer; transition: all 0.2s ease; font-weight: 500;
+        }
+        .quiz-option:hover { border-color: var(--primary); transform: translateX(4px); }
+        
+        .status-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600;
+            background: rgba(0, 240, 255, 0.1); color: var(--primary); border: 1px solid rgba(0, 240, 255, 0.2);
+            margin-bottom: 1rem;
+        }
+
+        /* LIVE STRENGTH METER & ROAST BOX */
+        .meter-container { height: 8px; background-color: var(--border); border-radius: 10px; margin: 1.2rem 0; overflow: hidden; }
+        .meter-bar { height: 100%; width: 0%; transition: width 0.4s ease, background-color 0.4s; }
+
+        .roast-box {
+            background-color: rgba(255, 0, 85, 0.05); border-left: 4px solid var(--danger);
+            padding: 1.2rem; margin-top: 1.2rem; border-radius: 0 12px 12px 0; display: none;
+        }
+
+        /* LIVE CANVAS CERTIFICATE BOX */
+        .cert-preview-container {
+            text-align: center; margin-top: 2rem; padding: 1.5rem;
+            background: #1a2333; border-radius: 12px; border: 1px dashed var(--border);
+        }
+        canvas { max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 5px 25px rgba(0,0,0,0.5); }
+
+        /* LEADERBOARD TABLE */
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        th { color: #fff; }
+
+        .tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+        .tip-card { background-color: var(--bg-color); border: 1px solid var(--border); padding: 1.5rem; border-radius: 12px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo" onclick="switchPage('home')">
+                <i class="fa-solid fa-shield-halved"></i> CyberSec Pro
+            </a>
+            <nav>
+                <ul>
+                    <li><a href="#" id="nav-home" class="active" onclick="switchPage('home')">หน้าแรก</a></li>
+                    <li><a href="#" id="nav-register" onclick="switchPage('register')">ตั้งค่าโปรไฟล์</a></li>
+                    <li><a href="#" id="nav-quiz" onclick="switchPage('quiz')">ทำแบบทดสอบ</a></li>
+                    <li><a href="#" id="nav-game" onclick="switchPage('game')">ตรวจสอบรหัสผ่านจริง</a></li>
+                    <li><a href="#" id="nav-tips" onclick="switchPage('tips')">คลังความรู้</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+
+        <section id="page-home" class="page active">
+            <div class="card" style="text-align: center; padding: 5rem 2rem;">
+                <h1 style="font-size: 3.5rem; color: #fff; margin-bottom: 1.5rem;">ระบบทดสอบความปลอดภัยไซเบอร์ (Live Ver.)</h1>
+                <p style="font-size: 1.2rem; max-width: 650px; margin: 0 auto 2.5rem auto;">
+                    เว็บแอปพลิเคชันเวอร์ชันใช้งานจริง เชื่อมต่อฐานข้อมูลการรั่วไหลจริงระดับโลก ตรวจสอบรหัสผ่านผ่านระบบแฮช และออกใบเซอร์ฯ ดิจิทัลได้ในตัว
+                </p>
+                <div style="display: flex; gap: 1.2rem; justify-content: center;">
+                    <button class="btn btn-primary" onclick="switchPage('quiz')"><i class="fa-solid fa-graduation-cap"></i> ลุยทำข้อสอบสุ่มคลัง</button>
+                    <button class="btn" onclick="switchPage('game')"><i class="fa-solid fa-key"></i> เช็กประวัติรหัสผ่านหลุด</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-register" class="page">
+            <div class="card">
+                <div class="status-badge"><i class="fa-solid fa-database"></i> Database: Client-Side Engine Enabled</div>
+                <h2><i class="fa-solid fa-user-gear" style="color: var(--primary);"></i> ลงทะเบียนชื่อเพื่อใช้รับใบเซอร์ฯ</h2>
+                <p>กรุณาระบุชื่อจริงหรือนามแฝงที่คุณต้องการให้พิมพ์ลงบนภาพใบประกาศนียบัตรอัจฉริยะเมื่อสอบผ่าน</p>
+                
+                <form onsubmit="saveProfile(event)">
+                    <div class="form-group">
+                        <label>ชื่อผู้รับประกาศนียบัตร (Full Name)</label>
+                        <input type="text" id="reg-name" required placeholder="เช่น สมชาย ป้องกันภัยดีเยี่ยม">
+                    </div>
+                    <div class="form-group">
+                        <label>อีเมลลงทะเบียน</label>
+                        <input type="email" id="reg-email" required placeholder="somchai@email.com">
+                    </div>
+                    <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูลลงฐานระบบ</button>
+                </form>
+                <div id="profile-success-msg" style="margin-top: 1.5rem; color: var(--success); display: none;">
+                    <i class="fa-solid fa-check-double"></i> ระบบบันทึกข้อมูลเรียบร้อยแล้ว! ชื่อของคุณพร้อมสำหรับพิมพ์ใบประกาศฯ แล้ว
+                </div>
+            </div>
+        </section>
+
+        <section id="page-quiz" class="page">
+            <div class="card" id="quiz-intro">
+                <h2><i class="fa-solid fa-paste" style="color: var(--primary);"></i> แบบทดสอบวัดระดับเกราะป้องกันไซเบอร์</h2>
+                <p>ระบบจะดึงคำถามแบบสุ่มขึ้นมาทดสอบคุณจำนวน 3 ข้อ หากตอบถูกอย่างน้อย 2 ข้อ จะปลดล็อกการเจนใบเซอร์ฯ ทันที</p>
+                <button class="btn btn-primary" onclick="startDynamicQuiz()">เริ่มทำการทดสอบ</button>
+            </div>
+
+            <div class="card" id="quiz-box" style="display: none;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem;">
+                    <span id="quiz-progress" style="color: var(--text-muted); font-weight: 600;">ข้อที่ 1/3</span>
+                </div>
+                <h3 id="quiz-question" style="color: #fff; margin-bottom: 2rem;">คำถามกำลังดึงมาจากคลัง...</h3>
+                <div id="quiz-options"></div>
+            </div>
+
+            <div class="card" id="quiz-result" style="display: none;">
+                <h2><i class="fa-solid fa-square-poll-horizontal" style="color: var(--warning);"></i> สรุปคะแนนการทดสอบของจริง</h2>
+                <p style="font-size: 1.3rem;">คุณทำคะแนนได้: <span id="quiz-score-num" style="color: var(--primary); font-weight: bold;">0</span> / 3 คะแนน</p>
+                
+                <div id="certificate-container" style="display: none;">
+                    <div class="cert-preview-container">
+                        <canvas id="certCanvas" width="800" height="550"></canvas>
+                    </div>
+                    <div style="text-align: center; margin-top: 1.5rem;">
+                        <button class="btn btn-success" onclick="downloadCert()"><i class="fa-solid fa-download"></i> ดาวน์โหลดรูปภาพใบประกาศฯ (.PNG)</button>
+                    </div>
+                </div>
+
+                <button class="btn animate-btn" onclick="switchPage('quiz'); resetQuizState();" style="margin-top: 1.5rem;"><i class="fa-solid fa-arrow-rotate-left"></i> ทำข้อสอบชุดใหม่อีกครั้ง</button>
+            </div>
+        </section>
+
+        <section id="page-game" class="page">
+            <div class="card">
+                <div class="status-badge"><i class="fa-solid fa-globe"></i> Connection: Have I Been Pwned API Live (SHA-1 Encrypted)</div>
+                <h2><i class="fa-solid fa-unlock-keyhole" style="color: var(--warning);"></i> ระบบตรวจประวัติการรั่วไหลจริงของพาสเวิร์ด</h2>
+                <p>พิมพ์รหัสผ่านที่คุณมักจะใช้บ่อยๆ ระบบจะแปลงรหัสให้เป็นรหัสลับ (Hash) ก่อนส่งไปเทียบกับฐานข้อมูลคดีแฮกเกอร์ระดับโลก ว่ารหัสนี้เคยหลุดกี่ครั้งบนโลกอินเทอร์เน็ต!</p>
+                
+                <div class="form-group">
+                    <div class="input-container">
+                        <input type="password" id="game-password" oninput="auditPasswordLive()" placeholder="พิมพ์รหัสผ่านที่นี่เพื่อตรวจสด...">
+                        <button type="button" class="eye-toggle" onclick="togglePasswordEye()"><i class="fa-solid fa-eye" id="eye-icon"></i></button>
+                    </div>
+                </div>
+
+                <div class="meter-container">
+                    <div id="strength-bar" class="meter-bar"></div>
+                </div>
+                <p style="font-weight: 500;">ระดับความเสี่ยงจริง: <span id="strength-text" style="color: var(--text-muted);">รอข้อมูล...</span></p>
+
+                <div id="roast-box" class="roast-box">
+                    <h4 style="color: var(--danger); margin-bottom: 0.5rem;"><i class="fa-solid fa-biohazard"></i> ผลวิเคราะห์ความพินาศจาก AI Hacker Roast:</h4>
+                    <p id="roast-text" style="color: #fff; font-style: italic; margin-bottom: 0;"></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-list-ol" style="color: var(--primary);"></i> บอร์ดอันดับผู้ทดสอบระบบ (Leaderboard)</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ชื่อผู้ใช้</th>
+                            <th>คะแนน Quiz ล่าสุด</th>
+                            <th>สเตตัสรหัสผ่านล่าสุด</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-table-body">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="page-tips" class="page">
+            <div class="card">
+                <h2><i class="fa-solid fa-book" style="color: var(--success);"></i> คลังแนวทางป้องกันภัยไซเบอร์สำหรับบุคคลทั่วไป</h2>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <h3 style="color: var(--primary); margin-bottom: 0.5rem;"><i class="fa-solid fa-vault"></i> Password Manager</h3>
+                        <p>แทนที่จะจำรหัสผ่านยากๆ ไว้ในหัว แนะนำให้ใช้เครื่องมือจัดเก็บรหัสผ่านที่น่าเชื่อถือ เช่น Bitwarden หรือ 1Password เพื่อสร้างและจำรหัสผ่านแยกกันในทุกๆ เว็บไซต์</p>
+                    </div>
+                    <div class="tip-card">
+                        <h3 style="color: var(--danger); margin-bottom: 0.5rem;"><i class="fa-solid fa-envelope-open-text"></i> Smishing SMS</h3>
+                        <p>ลิงก์แนบใน SMS ส่วนใหญ่ที่อ้างว่าคะแนนสะสมของคุณกำลังจะหมดอายุ หรือมีพัสดุตกค้าง มักเป็นกลลวง Phishing เพื่อตกเบ็ดดูดเงินในบัญชี อย่ากดลิงก์แปลกปลอมเป็นอันขาด</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer style="text-align: center; padding: 2rem; border-top: 1px solid var(--border); background-color: var(--card-bg); font-size: 0.85rem; color: var(--text-muted);">
+        CyberSec Pro Enterprise Client System © 2026 Live Production Powered by HIBP Network API
+    </footer>
+
+    <script>
+        // --- 1. SPA SMOOTH TIMING SWITCH ---
+        function switchPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => {
+                p.classList.remove('active');
+                p.style.opacity = '0';
+            });
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+
+            const target = document.getElementById(`page-${pageId}`);
+            const targetNav = document.getElementById(`nav-${pageId}`);
+            
+            if(target) {
+                target.classList.add('active');
+                setTimeout(() => { target.style.opacity = '1'; }, 50);
+            }
+            if(targetNav) targetNav.add? targetNav.classList.add('active') : targetNav.classList.add('active');
+            
+            if(pageId === 'game') renderLeaderboard();
+        }
+
+        // --- 2. RIPPLE BUTTON ANIMATION ---
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('.btn');
+            if(btn) {
+                const circle = document.createElement('span');
+                const maxDim = Math.max(btn.clientWidth, btn.clientHeight);
+                circle.style.width = circle.style.height = `${maxDim}px`;
+                circle.style.left = `${e.clientX - btn.getBoundingClientRect().left - maxDim/2}px`;
+                circle.style.top = `${e.clientY - btn.getBoundingClientRect().top - maxDim/2}px`;
+                circle.classList.add('ripple-effect');
+                const currentRipple = btn.querySelector('.ripple-effect');
+                if(currentRipple) currentRipple.remove();
+                btn.appendChild(circle);
+            }
+        });
+
+        // --- 3. DYNAMIC EYE FOR PASSWORD TOGGLE ---
+        function togglePasswordEye() {
+            const pwd = document.getElementById('game-password');
+            const icon = document.getElementById('eye-icon');
+            if(pwd.type === 'password') {
+                pwd.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                pwd.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
+        }
+
+        // --- 4. LOCALSTORAGE DATABASE MANAGEMENT ---
+        let userFullname = localStorage.getItem('cybersec_name') || "Anonymous Agent";
+        
+        function saveProfile(e) {
+            e.preventDefault();
+            const nameVal = document.getElementById('reg-name').value;
+            if(nameVal.trim() !== "") {
+                userFullname = nameVal;
+                localStorage.setItem('cybersec_name', userFullname);
+                document.getElementById('profile-success-msg').style.display = 'block';
+                saveToLeaderboard(userFullname, "ยังไม่เข้าสอบ", "ไม่ได้ตรวจสอบ");
+            }
+        }
+
+        // --- 5. COMPREHENSIVE DYNAMIC QUIZ SYSTEM ---
+        const originalQuizPool = [
+            { q: "ข้อใดคือความเสี่ยงหลักเมื่อนำสมาร์ทโฟนส่วนตัวไปต่อสัญญาณ Wi-Fi สาธารณะที่ไม่มีรหัสผ่านตามสนามบิน?", a: ["ข้อมูลการพิมพ์รหัสหรือบัตรเครดิตอาจโดนดักฟัง (Sniffing)", "ความจุเครื่องจะลดลงอย่างรวดเร็ว", "แบตเตอรี่โทรศัพท์จะเสื่อมสภาพทันที"], correct: 0 },
+            { q: "หากคุณได้รับ SMS แจ้งว่า 'บัญชีธนาคารของคุณถูกล็อก ให้คลิกลิงก์นี้เพื่อยืนยันตัวตนด่วน' คุณควรทำอย่างไร?", a: ["คลิกเข้าไปกรอกรหัสผ่านเพื่อรีบปลดล็อก", "ลบข้อความทิ้งและโทรติดต่อคอลเซ็นเตอร์ของธนาคารโดยตรงเพื่อเช็กสเตตัส", "ส่งรหัสผ่านให้แอดมินในแชทช่วยดูให้"], correct: 1 },
+            { q: "การเปิดใช้งาน Multi-Factor Authentication (MFA) มีจุดประสงค์เพื่ออะไร?", a: ["ช่วยจำรหัสแทนเรา", "เพิ่มเกราะป้องกันอีกหนึ่งขั้น แม้แฮกเกอร์จะรู้รหัสผ่านหลักของเราไปแล้ว", "ทำให้หน้าเว็บโหลดเร็วขึ้นสองเท่า"], correct: 1 },
+            { q: "แฮกเกอร์ส่งลิงก์หน้าล็อกอิน Facebook ปลอมมาให้คุณกรอกข้อมูล โดยสังเกตเห็นว่า URL สะกดเป็น 'faceb00k.com' ภัยคุกคามนี้เรียกว่าอะไร?", a: ["Ransomware", "Phishing Website", "DDoS Attack"], correct: 1 }
+        ];
+
+        let activeQuizQuestions = [];
+        let currentQuizIdx = 0;
+        let finalQuizScore = 0;
+
+        function startDynamicQuiz() {
+            document.getElementById('quiz-intro').style.display = 'none';
+            document.getElementById('quiz-box').style.display = 'block';
+            
+            // สุ่มเลือกมาคำถามมา 3 ข้อจากคลังข้อสอบจริงทั้งหมด
+            activeQuizQuestions = [...originalQuizPool].sort(() => 0.5 - Math.random()).slice(0, 3);
+            currentQuizIdx = 0;
+            finalQuizScore = 0;
+            renderDynamicQuestion();
+        }
+
+        function renderDynamicQuestion() {
+            if(currentQuizIdx >= activeQuizQuestions.length) {
+                showFinalQuizResult();
+                return;
+            }
+            const qData = activeQuizQuestions[currentQuizIdx];
+            document.getElementById('quiz-progress').innerText = `ข้อที่ ${currentQuizIdx + 1} จากทั้งหมด ${activeQuizQuestions.length}`;
+            document.getElementById('quiz-question').innerText = qData.q;
+
+            const optBox = document.getElementById('quiz-options');
+            optBox.innerHTML = '';
+            
+            qData.a.forEach((optText, index) => {
+                const element = document.createElement('div');
+                element.className = 'quiz-option';
+                element.innerText = optText;
+                element.onclick = () => {
+                    if(index === qData.correct) finalQuizScore++;
+                    currentQuizIdx++;
+                    renderDynamicQuestion();
+                };
+                optBox.appendChild(element);
+            });
+        }
+
+        function showFinalQuizResult() {
+            document.getElementById('quiz-box').style.display = 'none';
+            document.getElementById('quiz-result').style.display = 'block';
+            document.getElementById('quiz-score-num').innerText = finalQuizScore;
+
+            if(finalQuizScore >= 2) {
+                document.getElementById('certificate-container').style.display = 'block';
+                drawLiveCertificate(userFullname); // สั่งวาดรูปสดลงใน Canvas
+            } else {
+                document.getElementById('certificate-container').style.display = 'none';
+            }
+            saveToLeaderboard(userFullname, `${finalQuizScore}/3`, null);
+        }
+
+        function resetQuizState() {
+            document.getElementById('quiz-result').style.display = 'none';
+            document.getElementById('quiz-intro').style.display = 'block';
+        }
+
+        // --- 6. ADVANCED HTML5 CANVAS CERTIFICATE GENERATOR (LIVE PICTURE GENERATION) ---
+        function drawLiveCertificate(nameToPrint) {
+            const canvas = document.getElementById('certCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // วาดพื้นหลังสไตล์ธีมเข้มไซเบอร์พังค์หรูหรา
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // ขอบใบเซอร์ฯ เส้นคู่สีเขียวเรืองแสง
+            ctx.strokeStyle = '#00ff66';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+            ctx.strokeStyle = '#00f0ff';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(28, 28, canvas.width - 56, canvas.height - 56);
+
+            // วาดหัวข้อประกาศนียบัตร
+            ctx.fillStyle = '#ffb700';
+            ctx.font = 'bold 28px Chakra Petch';
+            ctx.textAlign = 'center';
+            ctx.fillText("CYBERSECURITY EXPERTISE CREDENTIAL", canvas.width / 2, 110);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '18px Chakra Petch';
+            ctx.fillText("ใบประกาศนียบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า", canvas.width / 2, 180);
+
+            // วาดชื่อนักเรียน (พิมพ์สดลงในตัวแปรภาพภาพ)
+            ctx.fillStyle = '#00f0ff';
+            ctx.font = 'bold 36px Chakra Petch';
+            ctx.fillText(nameToPrint, canvas.width / 2, 260);
+
+            // รายละเอียดวิชา
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '18px Chakra Petch';
+            ctx.fillText("เป็นผู้ผ่านการทดสอบวัดความรู้ระบบมาตรการป้องกันภัยสารสนเทศพื้นฐาน", canvas.width / 2, 340);
+            ctx.fillText("และได้รับการรับรองระดับความเข้าใจระดับสากลประจำปี 2026", canvas.width / 2, 380);
+
+            // ลายเซ็นแบบดิจิทัลจำลอง
+            ctx.strokeStyle = '#64748b';
+            ctx.beginPath();
+            ctx.moveTo(300, 470); ctx.lineTo(500, 470);
+            ctx.stroke();
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '14px Chakra Petch';
+            ctx.fillText("ระบบตรวจสอบอัตโนมัติ (CyberSec Pro Engine)", canvas.width / 2, 495);
+            ctx.fillText("Verify Code: SEC-LIVE-" + Math.floor(1000 + Math.random() * 9000), canvas.width / 2, 520);
+        }
+
+        function downloadCert() {
+            const canvas = document.getElementById('certCanvas');
+            const dataURL = canvas.toDataURL('image/png');
+            
+            const dummyLink = document.createElement('a');
+            dummyLink.download = `${userFullname}-cybersec-certificate.png`;
+            dummyLink.href = dataURL;
+            dummyLink.click();
+        }
+
+        // --- 7. REAL-TIME HAVE I BEEN PWNED API AUDIT (LIVE PASSWORD HACK CHECK) ---
+        async function auditPasswordLive() {
+            const rawPassword = document.getElementById('game-password').value;
+            const bar = document.getElementById('strength-bar');
+            const strengthTxt = document.getElementById('strength-text');
+            const roastBox = document.getElementById('roast-box');
+            const roastTxt = document.getElementById('roast-text');
+
+            if(rawPassword.length === 0) {
+                bar.style.width = '0%';
+                strengthTxt.innerText = "รอข้อมูล...";
+                roastBox.style.display = 'none';
+                return;
+            }
+
+            roastBox.style.display = 'block';
+
+            // ขั้นตอนแปลงรหัสผ่านเป็น SHA-1 เพื่อความปลอดภัยขั้นสูงสุดในการใช้งาน API
+            const sha1String = await calculateSha1(rawPassword);
+            const prefix = sha1String.substring(0, 5).toUpperCase();
+            const suffix = sha1String.substring(5).toUpperCase();
+
+            try {
+                // ยิงคำขอไปที่ API ของแท้ระดับโลกเพื่อหาจำนวนครั้งการรั่วไหล
+                const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`);
+                const textResult = await res.text();
+                
+                let leakCount = 0;
+                const lines = textResult.split('\n');
+                for(let line of lines) {
+                    const [hashPart, countPart] = line.split(':');
+                    if(hashPart === suffix) {
+                        leakCount = parseInt(countPart);
+                        break;
+                    }
+                }
+
+                // การสุ่มมุกดลกรวมเข้ากับปริมาณการหลุดรั่วจริงของรหัสผ่านผู้ใช้
+                if(leakCount > 0) {
+                    bar.style.width = '25%';
+                    bar.style.backgroundColor = 'var(--danger)';
+                    strengthTxt.innerText = `พินาศหนักมาก! (พบในประวัติข้อมูลหลุดของแฮกเกอร์ ${leakCount.toLocaleString()} ครั้ง!)`;
+                    strengthTxt.style.color = 'var(--danger)';
+
+                    const weakRoasts = [
+                        `รหัสนี้เคยโดนเจาะไปตั้ง ${leakCount.toLocaleString()} หนแล้ว แฮกเกอร์ใช้เวลาเสี้ยววินาทีก็เดินเข้าบัญชีคุณเหมือนเดินเข้าห้างเลยครับ!`,
+                        `ถ้าคิดจะใช้รหัสนี้ต่อ แนะนำให้แปะรหัสผ่านไว้บนโพสต์อิทแล้วแปะหน้าบ้านเลยดีกว่า มีค่าเท่ากันเด๊ะ!`
+                    ];
+                    roastTxt.innerText = weakRoasts[rawPassword.length % weakRoasts.length];
+                } else {
+                    // หากยังไม่เคยหลุดในดาต้าเบส ให้เช็กความยาวตัวอักษรเพื่อวัดระดับความแข็งแกร่ง
+                    if(rawPassword.length >= 10) {
+                        bar.style.width = '100%';
+                        bar.style.backgroundColor = 'var(--success)';
+                        strengthTxt.innerText = "แข็งแกร่งและยังไม่เคยมีประวัติรั่วไหลในคดีแฮก!";
+                        strengthTxt.style.color = 'var(--success)';
+                        roastTxt.innerText = "โอ้โห แข็งแรงมากครับ รหัสผ่านนี้ปลอดภัยจนแม้แต่ตัวคุณเองก็อาจจะลืมมันได้ในวันพรุ่งนี้!";
+                    } else {
+                        bar.style.width = '60%';
+                        bar.style.backgroundColor = 'var(--warning)';
+                        strengthTxt.innerText = "ยังไม่เคยหลุดประวัติแฮก แต่รหัสผ่านสั้นเกินไป เสี่ยงต่อการโดนเดาคำ (Brute Force)";
+                        strengthTxt.style.color = 'var(--warning)';
+                        roastTxt.innerText = "ยังไม่เคยหลุดก็จริง แต่อย่าเพิ่งชะล่าใจ ความยาวแค่นี้แฮกเกอร์กินมาม่าเสร็จก็เดาออกแล้ว!";
+                    }
+                }
+                saveToLeaderboard(userFullname, null, strengthTxt.innerText);
+
+            } catch (err) {
+                strengthTxt.innerText = "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ตรวจเช็กได้ชั่วคราว";
+            }
+        }
+
+        // ฟังก์ชันช่วยทำแฮช SHA-1 ยึดตามหลักมาตรฐานความปลอดภัย Crypto Web API
+        async function calculateSha1(str) {
+            const buffer = new TextEncoder().encode(str);
+            const hashBuffer = await crypto.subtle.digest('SHA-1', buffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // --- 8. SYNC & RENDER LEADERBOARD REALTIME FROM STORAGE ---
+        function saveToLeaderboard(name, quizS, passS) {
+            let db = JSON.parse(localStorage.getItem('cybersec_db_records')) || [
+                { name: "Neo_Cyber", quiz: "3/3", pass: "ปลอดภัยระดับสูง" },
+                { name: "WhiteHat_Za", quiz: "2/3", pass: "เสี่ยงปานกลาง" }
+            ];
+
+            let exist = db.find(item => item.name === name);
+            if(exist) {
+                if(quizS) exist.quiz = quizS;
+                if(passS) exist.pass = passS;
+            } else {
+                db.push({ name: name, quiz: quizS || "0/3", pass: passS || "ไม่ได้ตรวจสอบ" });
+            }
+            localStorage.setItem('cybersec_db_records', JSON.stringify(db));
+            renderLeaderboard();
+        }
+
+        function renderLeaderboard() {
+            const tableBody = document.getElementById('leaderboard-table-body');
+            tableBody.innerHTML = '';
+            let db = JSON.parse(localStorage.getItem('cybersec_db_records')) || [
+                { name: "Neo_Cyber", quiz: "3/3", pass: "ปลอดภัยระดับสูง" },
+                { name: "WhiteHat_Za", quiz: "2/3", pass: "เสี่ยงปานกลาง" }
+            ];
+
+            db.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td><strong>${row.name}</strong></td><td>${row.quiz}</td><td>${row.pass}</td>`;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // สั่งให้โหลดทำเนียบทันทีตอนเปิดหน้าเว็บครั้งแรก
+        renderLeaderboard();
+    </script>
+</body>
+</html>
